@@ -67,13 +67,11 @@ export class TypeWriter extends Graphic {
     this.cnv = document.createElement("canvas");
     this.ctx = this.cnv.getContext("2d");
 
-    this.events.emit("typingStart", this);
     if (!this.ctx) {
       return;
     }
     this.ctx.fillStyle = this.color.toString();
     this.ctx.strokeStyle = this.color.toString();
-    this.cnv.setAttribute("forceUpload", "true");
   }
 
   clone(): Graphic {
@@ -88,29 +86,32 @@ export class TypeWriter extends Graphic {
   }
 
   protected _drawImage(ex: ExcaliburGraphicsContext, x: number, y: number): void {
-    // let now = Date.now();
-    // let elapsed = now - this.lastTimestamp;
+    if (this.lastTimestamp === 0) {
+      this.events.emit("typingStart", this);
+    }
+    let now = Date.now();
+    let elapsed = now - this.lastTimestamp;
     if (!this.ctx) {
       return;
     }
     this.ctx.clearRect(0, 0, this.width, this.height);
-    // if (!this.isDone && elapsed > this.typeDelay) {
-    //   this.lastTimestamp = now;
-    //   this.events.emit("letterTyped", this);
-    //   this.stringIndex++;
-    //   if (this.stringIndex >= this.endStringText.length) {
-    //     this.isDone = true;
-    //     this.stringIndex = this.endStringText.length;
-    //     this.currentStringText = this.endStringText;
-    //     this.events.emit("typingComplete", this);
-    //   } else {
-    //     this.currentStringText = this.endStringText.slice(0, this.stringIndex);
-    //   }
-    // }
+    if (!this.isDone && elapsed > this.typeDelay) {
+      this.lastTimestamp = now;
+      this.events.emit("letterTyped", this);
+      this.stringIndex++;
+      if (this.stringIndex >= this.endStringText.length) {
+        this.isDone = true;
+        this.stringIndex = this.endStringText.length;
+        this.currentStringText = this.endStringText;
+        this.events.emit("typingComplete", this);
+      } else {
+        this.currentStringText = this.endStringText.slice(0, this.stringIndex);
+      }
+    }
 
     // draw image to ex
 
-    drawText(this.ctx, this.endStringText, {
+    drawText(this.ctx, this.currentStringText, {
       x: 0,
       y: 0,
       width: this.width,
@@ -118,6 +119,7 @@ export class TypeWriter extends Graphic {
       fontSize: this.fontsize,
       align: "center",
     });
+    this.cnv.setAttribute("forceUpload", "true");
     ex.drawImage(this.cnv, x, y);
   }
 }

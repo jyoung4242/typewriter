@@ -40,9 +40,15 @@ class TestActor extends Actor {
   }
 
   onInitialize() {
-    (this.graphics.current as TypeWriter).events.on("typingComplete", () => {});
-    (this.graphics.current as TypeWriter).events.on("typingStart", () => {});
-    (this.graphics.current as TypeWriter).events.on("letterTyped", () => {});
+    (this.graphics.current as TypeWriter).events.on("typingComplete", () => {
+      console.log("All Done");
+    });
+    (this.graphics.current as TypeWriter).events.on("typingStart", () => {
+      console.log("Started");
+    });
+    (this.graphics.current as TypeWriter).events.on("letterTyped", () => {
+      console.log("Letter Typed");
+    });
   }
 }
 game.add(new TestActor());
