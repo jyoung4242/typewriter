@@ -65,6 +65,8 @@ export class TypeWriter extends Graphic {
 
     //setup canvas
     this.cnv = document.createElement("canvas");
+    this.cnv.width = this.width;
+    this.cnv.height = this.height;
     this.ctx = this.cnv.getContext("2d");
 
     if (!this.ctx) {
