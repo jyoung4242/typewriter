@@ -58,6 +58,8 @@ class TestActor extends Actor {
     (this.graphics.current as TypeWriter).events.on("letterTyped", (e: LetterTyped) => {
       console.log("Letter Typed: ", e);
     });
+
+    this.on("pointerup", () => (this.graphics.current as TypeWriter).finish());
   }
 }
 game.add(new TestActor());

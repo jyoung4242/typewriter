@@ -48,6 +48,7 @@ export class TypeWriter extends Graphic {
   cnv: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D | null;
   isDone: boolean = false;
+  isFinishing: boolean = false;
   color: Color;
   cnvTextConfig: CanvasTextConfig;
 
@@ -82,6 +83,11 @@ export class TypeWriter extends Graphic {
     this.currentStringText = "";
     this.lastTimestamp = 0;
     this.isDone = false;
+    this.isFinishing = false;
+  }
+
+  finish() {
+    this.isFinishing = true;
   }
 
   protected _drawImage(ex: ExcaliburGraphicsContext, x: number, y: number): void {
@@ -94,7 +100,7 @@ export class TypeWriter extends Graphic {
       return;
     }
     this.ctx.clearRect(0, 0, this.width, this.height);
-    if (!this.isDone && elapsed > this.typeDelay) {
+    if (!this.isFinishing && !this.isDone && elapsed > this.typeDelay) {
       this.lastTimestamp = now;
 
       this.stringIndex++;
@@ -107,6 +113,11 @@ export class TypeWriter extends Graphic {
         this.currentStringText = this.endStringText.slice(0, this.stringIndex);
         this.events.emit("letterTyped", this.currentStringText.at(-1));
       }
+    }
+
+    if (this.isFinishing) {
+      this.currentStringText = this.endStringText;
+      this.isDone = true;
     }
 
     // draw image to ex
