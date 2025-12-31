@@ -4,7 +4,7 @@ import "./style.css";
 import { UI } from "@peasy-lib/peasy-ui";
 import { Engine, DisplayMode, Actor, Color } from "excalibur";
 import { model, template } from "./UI/UI";
-import { TypeWriter, TypeWriterConfig } from "./UI/typewriter";
+import { LetterTyped, TypeWriter, TypeWriterConfig, TypingComplete, CanvasTextConfig } from "./UI/typewriter";
 
 await UI.create(document.body, model, template).attached;
 
@@ -18,13 +18,22 @@ const game = new Engine({
 
 await game.start();
 
-let config: TypeWriterConfig = {
-  text: "Player one enters the dungeon, draws a card, rolls the dice, and waits as enemies close in.",
-  typeDelay: 100,
-  fontsize: 32,
-  color: Color.White,
+let textConfig: CanvasTextConfig = {
+  x: 0,
+  y: 0,
+  font: "Arial",
+  fontSize: 36,
+  align: "left",
+  vAlign: "middle",
   width: 600,
   height: 200,
+};
+
+let config: TypeWriterConfig = {
+  text: "Player one enters the dungeon, draws a card, rolls the dice, and waits as enemies close in.",
+  typeDelay: 75,
+  color: Color.White,
+  textConfig,
 };
 
 class TestActor extends Actor {
@@ -40,14 +49,14 @@ class TestActor extends Actor {
   }
 
   onInitialize() {
-    (this.graphics.current as TypeWriter).events.on("typingComplete", () => {
-      console.log("All Done");
+    (this.graphics.current as TypeWriter).events.on("typingComplete", (e: TypingComplete) => {
+      console.log("Typing Complete: ", e);
     });
     (this.graphics.current as TypeWriter).events.on("typingStart", () => {
       console.log("Started");
     });
-    (this.graphics.current as TypeWriter).events.on("letterTyped", () => {
-      console.log("Letter Typed");
+    (this.graphics.current as TypeWriter).events.on("letterTyped", (e: LetterTyped) => {
+      console.log("Letter Typed: ", e);
     });
   }
 }

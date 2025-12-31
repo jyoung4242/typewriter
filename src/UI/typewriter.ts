@@ -1,13 +1,12 @@
 import { Color, EventEmitter, ExcaliburGraphicsContext, GameEvent, Graphic } from "excalibur";
-import { drawText } from "canvas-txt";
+import { drawText, CanvasTextConfig } from "canvas-txt";
+export type { CanvasTextConfig } from "canvas-txt";
 
 export interface TypeWriterConfig {
   text: string;
   typeDelay: number;
-  fontsize?: number;
+  textConfig: CanvasTextConfig;
   color?: Color;
-  width: number;
-  height: number;
 }
 
 interface TypeWriterEvents {
@@ -17,8 +16,10 @@ interface TypeWriterEvents {
 }
 
 export class TypingComplete extends GameEvent<TypeWriter> {
-  constructor() {
+  endingText: string;
+  constructor(endingText: string) {
     super();
+    this.endingText = endingText;
   }
 }
 
@@ -29,8 +30,10 @@ export class TypingStart extends GameEvent<TypeWriter> {
 }
 
 export class LetterTyped extends GameEvent<TypeWriter> {
-  constructor() {
+  letter: string;
+  constructor(letter: string) {
     super();
+    this.letter = letter;
   }
 }
 
@@ -44,19 +47,17 @@ export class TypeWriter extends Graphic {
   lastTimestamp = 0;
   cnv: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D | null;
-  fontsize: number;
   isDone: boolean = false;
   color: Color;
+  cnvTextConfig: CanvasTextConfig;
 
   constructor(config: TypeWriterConfig) {
     super({
-      width: config.width,
-      height: config.height,
+      width: config.textConfig.width,
+      height: config.textConfig.height,
     });
-    this.width = config.width;
-    this.height = config.height;
-    this.fontsize = config.fontsize || 12;
     this.endStringText = config.text;
+    this.cnvTextConfig = config.textConfig;
 
     this.currentStringText = "";
     this.color = config.color || Color.White;
@@ -68,12 +69,8 @@ export class TypeWriter extends Graphic {
     this.cnv.width = this.width;
     this.cnv.height = this.height;
     this.ctx = this.cnv.getContext("2d");
-
-    if (!this.ctx) {
-      return;
-    }
-    this.ctx.fillStyle = this.color.toString();
-    this.ctx.strokeStyle = this.color.toString();
+    this.ctx!.fillStyle = this.color.toString();
+    this.ctx!.strokeStyle = this.color.toString();
   }
 
   clone(): Graphic {
@@ -99,28 +96,22 @@ export class TypeWriter extends Graphic {
     this.ctx.clearRect(0, 0, this.width, this.height);
     if (!this.isDone && elapsed > this.typeDelay) {
       this.lastTimestamp = now;
-      this.events.emit("letterTyped", this);
+
       this.stringIndex++;
       if (this.stringIndex >= this.endStringText.length) {
         this.isDone = true;
         this.stringIndex = this.endStringText.length;
         this.currentStringText = this.endStringText;
-        this.events.emit("typingComplete", this);
+        this.events.emit("typingComplete", this.currentStringText);
       } else {
         this.currentStringText = this.endStringText.slice(0, this.stringIndex);
+        this.events.emit("letterTyped", this.currentStringText.at(-1));
       }
     }
 
     // draw image to ex
 
-    drawText(this.ctx, this.currentStringText, {
-      x: 0,
-      y: 0,
-      width: this.width,
-      height: this.height,
-      fontSize: this.fontsize,
-      align: "center",
-    });
+    drawText(this.ctx, this.currentStringText, this.cnvTextConfig);
     this.cnv.setAttribute("forceUpload", "true");
     ex.drawImage(this.cnv, x, y);
   }
